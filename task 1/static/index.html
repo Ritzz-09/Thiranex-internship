@@ -1,0 +1,676 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Password Strength Analyzer</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --surface-2: #0b1220;
+      --border: #334155;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --danger: #ef4444;
+      --warn: #f59e0b;
+      --ok: #22c55e;
+      --strong: #10b981;
+      --radius: 12px;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: radial-gradient(circle at top right, #1e293b 0%, var(--bg) 55%);
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100vh;
+    }
+    .container {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 28px 20px 56px;
+    }
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+    h1 {
+      margin: 0;
+      font-size: 1.75rem;
+      letter-spacing: -0.02em;
+    }
+    .subtitle {
+      color: var(--muted);
+      font-size: 0.95rem;
+      margin-top: 4px;
+    }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.14);
+      color: var(--accent);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      font-size: 0.82rem;
+      font-weight: 600;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 20px;
+    }
+    @media (max-width: 860px) {
+      .grid { grid-template-columns: 1fr; }
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.25);
+    }
+    .card h2 {
+      margin: 0 0 14px;
+      font-size: 1.1rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .input-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .field-group {
+      margin-bottom: 12px;
+    }
+    label {
+      display: block;
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-bottom: 6px;
+      font-weight: 600;
+    }
+    input[type="text"], input[type="password"] {
+      width: 100%;
+      padding: 11px 14px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 0.98rem;
+      outline: none;
+    }
+    input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.15);
+    }
+    button {
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: #273549;
+      color: var(--text);
+      padding: 10px 14px;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 0.88rem;
+      transition: background 0.15s ease, transform 0.05s ease;
+    }
+    button:hover { background: #334155; }
+    button:active { transform: translateY(1px); }
+    button.primary {
+      background: #0284c7;
+      border-color: #0ea5e9;
+      color: #fff;
+    }
+    button.primary:hover { background: #0369a1; }
+    button.danger {
+      background: rgba(239, 68, 68, 0.15);
+      border-color: rgba(239, 68, 68, 0.4);
+      color: #fca5a5;
+    }
+    button.small { padding: 6px 10px; font-size: 0.78rem; }
+
+    .meter-wrap {
+      margin: 14px 0;
+    }
+    .meter-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+      font-size: 0.92rem;
+      font-weight: 700;
+    }
+    .meter-track {
+      height: 10px;
+      background: var(--surface-2);
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+    .meter-fill {
+      height: 100%;
+      width: 0%;
+      transition: width 0.25s ease, background-color 0.25s ease;
+    }
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin: 14px 0;
+    }
+    @media (max-width: 560px) {
+      .stats { grid-template-columns: repeat(2, 1fr); }
+    }
+    .stat {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px;
+      text-align: center;
+    }
+    .stat .val {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--accent);
+    }
+    .stat .lbl {
+      font-size: 0.75rem;
+      color: var(--muted);
+    }
+    .banner {
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 0.88rem;
+      margin-bottom: 12px;
+      display: none;
+    }
+    .banner.show { display: block; }
+    .banner.error {
+      background: rgba(239, 68, 68, 0.14);
+      border: 1px solid rgba(239, 68, 68, 0.45);
+      color: #fecaca;
+    }
+    .banner.success {
+      background: rgba(34, 197, 94, 0.14);
+      border: 1px solid rgba(34, 197, 94, 0.45);
+      color: #bbf7d0;
+    }
+    .banner.warn {
+      background: rgba(245, 158, 11, 0.14);
+      border: 1px solid rgba(245, 158, 11, 0.45);
+      color: #fde68a;
+    }
+    .checks {
+      list-style: none;
+      padding: 0;
+      margin: 12px 0 0;
+      display: grid;
+      gap: 6px;
+    }
+    .checks li {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      font-size: 0.85rem;
+    }
+    .pill {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .pill.pass { background: rgba(34, 197, 94, 0.18); color: #86efac; }
+    .pill.fail { background: rgba(239, 68, 68, 0.18); color: #fca5a5; }
+    .crack-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 12px;
+    }
+    @media (max-width: 560px) {
+      .crack-grid { grid-template-columns: 1fr; }
+    }
+    .crack-box {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 9px 10px;
+      font-size: 0.8rem;
+    }
+    .crack-box strong { display: block; color: var(--muted); font-size: 0.72rem; margin-bottom: 2px; }
+    .suggestion {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px;
+      margin-bottom: 10px;
+    }
+    .suggestion-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+    .mono {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.9rem;
+      word-break: break-all;
+      background: #060b14;
+      padding: 7px 9px;
+      border-radius: 6px;
+      border: 1px solid #1e293b;
+      color: #86efac;
+      margin: 6px 0;
+    }
+    .history-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.82rem;
+      margin-top: 10px;
+    }
+    .history-table th, .history-table td {
+      text-align: left;
+      padding: 8px;
+      border-bottom: 1px solid var(--border);
+    }
+    .history-table th { color: var(--muted); font-weight: 600; }
+    .concepts {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      margin-top: 20px;
+    }
+    @media (max-width: 860px) { .concepts { grid-template-columns: 1fr; } }
+    .concept-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+    }
+    .concept-card h3 {
+      margin: 0 0 6px;
+      font-size: 0.96rem;
+      color: var(--accent);
+    }
+    .concept-card p {
+      margin: 0;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+    .actions-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+    }
+    ul.advice {
+      margin: 8px 0 0;
+      padding-left: 18px;
+      font-size: 0.84rem;
+      color: #cbd5e1;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>Password Strength Analyzer</h1>
+        <div class="subtitle">Evaluate length, complexity, uniqueness, crack resistance, and salted SQLite reuse protection.</div>
+      </div>
+      <span class="badge">scrypt + CSPRNG + SQLite</span>
+    </header>
+
+    <div class="grid">
+      <!-- Left: Analyzer -->
+      <section class="card">
+        <h2>Password Evaluation</h2>
+
+        <div class="field-group">
+          <label for="username">User Profile (for SQLite password reuse detection)</label>
+          <input id="username" type="text" value="default" placeholder="e.g., alice or default" />
+        </div>
+
+        <div class="field-group">
+          <label for="password">Enter Password to Analyze</label>
+          <div class="input-row">
+            <input id="password" type="password" placeholder="Type or paste a password..." autocomplete="off" />
+            <button id="toggleVis" type="button">Show</button>
+          </div>
+        </div>
+
+        <div id="reuseBanner" class="banner"></div>
+        <div id="saveBanner" class="banner"></div>
+
+        <div class="meter-wrap">
+          <div class="meter-header">
+            <span id="strengthLabel">Waiting for input...</span>
+            <span id="scoreText">0 / 100</span>
+          </div>
+          <div class="meter-track">
+            <div id="meterFill" class="meter-fill"></div>
+          </div>
+        </div>
+
+        <div class="stats">
+          <div class="stat"><div class="val" id="statLen">0</div><div class="lbl">Length</div></div>
+          <div class="stat"><div class="val" id="statUnique">0%</div><div class="lbl">Uniqueness</div></div>
+          <div class="stat"><div class="val" id="statPool">0</div><div class="lbl">Char Pool</div></div>
+          <div class="stat"><div class="val" id="statEntropy">0</div><div class="lbl">Entropy (bits)</div></div>
+        </div>
+
+        <div class="crack-grid">
+          <div class="crack-box"><strong>Online (Throttled)</strong><span id="crackOnline">—</span></div>
+          <div class="crack-box"><strong>Offline (scrypt/bcrypt)</strong><span id="crackSlow">—</span></div>
+          <div class="crack-box"><strong>Offline (Fast GPU Hash)</strong><span id="crackFast">—</span></div>
+        </div>
+
+        <div class="actions-row">
+          <button id="saveBtn" class="primary" type="button">Save Hash to History</button>
+          <button id="analyzeBtn" type="button">Re-Check Now</button>
+        </div>
+
+        <div id="adviceWrap" style="display:none; margin-top:12px;">
+          <strong style="font-size:0.86rem; color:#fde68a;">Warnings & Recommendations</strong>
+          <ul id="adviceList" class="advice"></ul>
+        </div>
+
+        <ul id="checksList" class="checks"></ul>
+      </section>
+
+      <!-- Right: Suggestions + History -->
+      <div style="display:flex; flex-direction:column; gap:20px;">
+        <section class="card">
+          <h2>
+            <span>Stronger Alternatives</span>
+            <button id="refreshSuggestBtn" class="small" type="button">Regenerate</button>
+          </h2>
+          <div id="suggestionsContainer"></div>
+        </section>
+
+        <section class="card">
+          <h2>
+            <span>Saved Hash History (SQLite)</span>
+            <button id="clearHistoryBtn" class="small danger" type="button">Clear</button>
+          </h2>
+          <div style="font-size:0.82rem; color:var(--muted);">
+            Only random 128-bit salts and <code>scrypt</code> digests are persisted — never plaintext passwords.
+          </div>
+          <div id="historyContainer"></div>
+        </section>
+      </div>
+    </div>
+
+    <!-- Educational Concepts -->
+    <section class="concepts">
+      <div class="concept-card">
+        <h3>1. Entropy &amp; Brute Force</h3>
+        <p>Password entropy measures unpredictability in bits. Increasing length from 8 to 16 characters expands the search space exponentially, turning seconds into centuries against offline attacks.</p>
+      </div>
+      <div class="concept-card">
+        <h3>2. Salting &amp; scrypt Key Stretching</h3>
+        <p>Each saved password gets a fresh 16-byte random salt from <code>secrets</code> and is stretched with memory-hard <code>scrypt</code>, neutralizing rainbow tables and slowing GPU cracking.</p>
+      </div>
+      <div class="concept-card">
+        <h3>3. Reuse &amp; Constant-Time Checks</h3>
+        <p>Comparing salted digests via <code>hmac.compare_digest</code> prevents password reuse across rotations and defends against timing side-channel leaks.</p>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const pwdInput = document.getElementById("password");
+    const userInput = document.getElementById("username");
+    const toggleVis = document.getElementById("toggleVis");
+    const saveBtn = document.getElementById("saveBtn");
+    const analyzeBtn = document.getElementById("analyzeBtn");
+    const refreshSuggestBtn = document.getElementById("refreshSuggestBtn");
+    const clearHistoryBtn = document.getElementById("clearHistoryBtn");
+
+    const reuseBanner = document.getElementById("reuseBanner");
+    const saveBanner = document.getElementById("saveBanner");
+    const strengthLabel = document.getElementById("strengthLabel");
+    const scoreText = document.getElementById("scoreText");
+    const meterFill = document.getElementById("meterFill");
+
+    let debounceTimer = null;
+
+    function strengthColor(score) {
+      if (score >= 85) return "#10b981";
+      if (score >= 65) return "#22c55e";
+      if (score >= 45) return "#f59e0b";
+      if (score >= 25) return "#f97316";
+      return "#ef4444";
+    }
+
+    function showBanner(el, type, text) {
+      if (!text) {
+        el.className = "banner";
+        el.textContent = "";
+        return;
+      }
+      el.className = `banner show ${type}`;
+      el.textContent = text;
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function renderSuggestions(suggestions) {
+      const container = document.getElementById("suggestionsContainer");
+      container.innerHTML = suggestions.map((s, i) => `
+        <div class="suggestion">
+          <div class="suggestion-top">
+            <strong style="font-size:0.88rem;">${escapeHtml(s.label)}</strong>
+            <span class="pill pass">${s.score}/100 · ${s.entropy_bits} bits</span>
+          </div>
+          <div class="mono" id="sug-${i}">${escapeHtml(s.password)}</div>
+          <div style="font-size:0.79rem; color:var(--muted); margin-bottom:8px;">${escapeHtml(s.description)}</div>
+          <div style="display:flex; gap:8px;">
+            <button class="small" type="button" onclick="copyText('${encodeURIComponent(s.password)}', this)">Copy</button>
+            <button class="small primary" type="button" onclick="useSuggested('${encodeURIComponent(s.password)}')">Analyze This</button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    window.copyText = async (encoded, btn) => {
+      const text = decodeURIComponent(encoded);
+      try {
+        await navigator.clipboard.writeText(text);
+        const old = btn.textContent;
+        btn.textContent = "Copied!";
+        setTimeout(() => { btn.textContent = old; }, 1200);
+      } catch {
+        alert("Copy failed — select and copy manually.");
+      }
+    };
+
+    window.useSuggested = (encoded) => {
+      pwdInput.value = decodeURIComponent(encoded);
+      pwdInput.type = "text";
+      toggleVis.textContent = "Hide";
+      runAnalyze();
+    };
+
+    function renderAnalysis(data) {
+      const a = data.analysis;
+      const r = data.reuse;
+
+      strengthLabel.textContent = a.strength;
+      scoreText.textContent = `${a.score} / 100`;
+      meterFill.style.width = `${a.score}%`;
+      meterFill.style.backgroundColor = strengthColor(a.score);
+
+      document.getElementById("statLen").textContent = a.length;
+      document.getElementById("statUnique").textContent = `${Math.round(a.uniqueness_ratio * 100)}%`;
+      document.getElementById("statPool").textContent = a.pool_size;
+      document.getElementById("statEntropy").textContent = a.entropy_bits;
+
+      document.getElementById("crackOnline").textContent = a.crack_times.online_throttled;
+      document.getElementById("crackSlow").textContent = a.crack_times.offline_slow_hash;
+      document.getElementById("crackFast").textContent = a.crack_times.offline_fast_gpu;
+
+      if (pwdInput.value.length > 0) {
+        if (r.is_reused) {
+          showBanner(reuseBanner, "error", `Password reuse detected for "${r.username}"! This password was previously saved on ${r.used_at}.`);
+        } else {
+          showBanner(reuseBanner, "success", `Unique for "${r.username}": not found in saved password history.`);
+        }
+      } else {
+        showBanner(reuseBanner, "", "");
+      }
+
+      const allAdvice = [...a.warnings, ...a.recommendations];
+      const adviceWrap = document.getElementById("adviceWrap");
+      const adviceList = document.getElementById("adviceList");
+      if (allAdvice.length > 0) {
+        adviceWrap.style.display = "block";
+        adviceList.innerHTML = allAdvice.map(item => `<li>${escapeHtml(item)}</li>`).join("");
+      } else {
+        adviceWrap.style.display = "none";
+        adviceList.innerHTML = "";
+      }
+
+      const checksList = document.getElementById("checksList");
+      checksList.innerHTML = a.checks.map(chk => `
+        <li>
+          <div>
+            <strong>${escapeHtml(chk.name)}</strong>
+            <div style="font-size:0.77rem; color:var(--muted);">${escapeHtml(chk.detail)}</div>
+          </div>
+          <span class="pill ${chk.passed ? "pass" : "fail"}">${chk.passed ? "PASS" : "FAIL"}</span>
+        </li>
+      `).join("");
+
+      if (data.suggestions) {
+        renderSuggestions(data.suggestions);
+      }
+    }
+
+    async function runAnalyze() {
+      showBanner(saveBanner, "", "");
+      const res = await fetch("/api/analyze", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          password: pwdInput.value,
+          username: userInput.value.trim() || "default"
+        })
+      });
+      const data = await res.json();
+      renderAnalysis(data);
+    }
+
+    async function loadHistory() {
+      const user = encodeURIComponent(userInput.value.trim() || "default");
+      const res = await fetch(`/api/history?user=${user}`);
+      const data = await res.json();
+      const container = document.getElementById("historyContainer");
+      if (!data.entries.length) {
+        container.innerHTML = `<p style="font-size:0.84rem; color:var(--muted); margin-top:10px;">No saved hashes yet for <strong>${escapeHtml(data.username)}</strong>.</p>`;
+        return;
+      }
+      container.innerHTML = `
+        <table class="history-table">
+          <thead>
+            <tr><th>#</th><th>Salt</th><th>Digest Prefix</th><th>Saved</th></tr>
+          </thead>
+          <tbody>
+            ${data.entries.map(e => `
+              <tr>
+                <td>${e.id}</td>
+                <td><code>${escapeHtml(e.salt_preview)}</code></td>
+                <td><code>${escapeHtml(e.hash_preview)}</code></td>
+                <td>${escapeHtml(e.created_at)}</td>
+              </tr>
+            `).join("")}
+          </tbody>
+        </table>
+      `;
+    }
+
+    toggleVis.addEventListener("click", () => {
+      const isHidden = pwdInput.type === "password";
+      pwdInput.type = isHidden ? "text" : "password";
+      toggleVis.textContent = isHidden ? "Hide" : "Show";
+    });
+
+    pwdInput.addEventListener("input", () => {
+      clearTimeout(debounceTimer);
+      debounceTimer = setTimeout(runAnalyze, 120);
+    });
+
+    userInput.addEventListener("change", () => {
+      runAnalyze();
+      loadHistory();
+    });
+
+    analyzeBtn.addEventListener("click", runAnalyze);
+
+    refreshSuggestBtn.addEventListener("click", async () => {
+      const res = await fetch("/api/suggest");
+      const data = await res.json();
+      renderSuggestions(data.suggestions);
+    });
+
+    saveBtn.addEventListener("click", async () => {
+      const pwd = pwdInput.value;
+      const username = userInput.value.trim() || "default";
+      if (!pwd) {
+        showBanner(saveBanner, "warn", "Enter a password before saving to history.");
+        return;
+      }
+      const res = await fetch("/api/save", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ password: pwd, username })
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        showBanner(saveBanner, "error", data.error || "Could not save password.");
+      } else {
+        showBanner(saveBanner, "success", `Saved salted ${data.saved.algorithm} hash (#${data.saved.id}) for "${username}".`);
+        await loadHistory();
+        await runAnalyze();
+      }
+    });
+
+    clearHistoryBtn.addEventListener("click", async () => {
+      const user = encodeURIComponent(userInput.value.trim() || "default");
+      await fetch(`/api/history?user=${user}`, { method: "DELETE" });
+      showBanner(saveBanner, "warn", "Cleared password history for this profile.");
+      await loadHistory();
+      await runAnalyze();
+    });
+
+    // Initial load
+    runAnalyze();
+    loadHistory();
+  </script>
+</body>
+</html>
