@@ -1,0 +1,93 @@
+test_dataset_exists_balanced_and_valid (test_model.TestDatasetIntegrity.test_dataset_exists_balanced_and_valid) ... ok
+test_matching_subdomain_and_clean_email (test_model.TestFeatureExtraction.test_matching_subdomain_and_clean_email) ... ok
+test_sklearn_transformer_output_shape (test_model.TestFeatureExtraction.test_sklearn_transformer_output_shape) ... ok
+test_url_and_keyword_signals_phishing (test_model.TestFeatureExtraction.test_url_and_keyword_signals_phishing) ... ok
+test_saved_artifacts_and_accuracy_threshold (test_model.TestTrainingAndPrediction.test_saved_artifacts_and_accuracy_threshold) ... ok
+test_train_and_evaluate_end_to_end (test_model.TestTrainingAndPrediction.test_train_and_evaluate_end_to_end) ... ok
+test_unseen_phishing_and_safe_emails (test_model.TestTrainingAndPrediction.test_unseen_phishing_and_safe_emails) ... ok
+test_dashboard_and_static_artifacts (test_model.TestWebEndpoints.test_dashboard_and_static_artifacts) ... ok
+test_metrics_and_samples_endpoints (test_model.TestWebEndpoints.test_metrics_and_samples_endpoints) ... ok
+test_predict_endpoint_phishing_safe_and_validation (test_model.TestWebEndpoints.test_predict_endpoint_phishing_safe_and_validation) ... ok
+
+----------------------------------------------------------------------
+Ran 10 tests in 6.039s
+
+OK
+[web] 127.0.0.1 - "GET / HTTP/1.1" 200 -
+[web] 127.0.0.1 - "GET /artifacts/confusion_matrix.png HTTP/1.1" 200 -
+[web] 127.0.0.1 - "GET /api/metrics HTTP/1.1" 200 -
+[web] 127.0.0.1 - "GET /api/samples HTTP/1.1" 200 -
+[web] 127.0.0.1 - "POST /api/predict HTTP/1.1" 200 -
+[web] 127.0.0.1 - "POST /api/predict HTTP/1.1" 200 -
+[web] 127.0.0.1 - "POST /api/predict HTTP/1.1" 400 -
+====================================================================
+ Phishing Email Detection — Model Evaluation Summary
+====================================================================
+ Dataset    : 240 emails (120 Phishing, 120 Safe)
+ Split      : 192 train / 48 test (stratified 80/20)
+ Best Model : LogisticRegression
+ Metrics    : Accuracy=100.00% | Precision=100.00% | Recall=100.00% | F1=100.00% | AUC=1.0000
+ Confusion Matrix [[TN, FP], [FN, TP]]: [[24, 0], [0, 24]]
+
+ Classifier Comparison:
+ * LogisticRegression     Acc=100.00%  Prec=100.00%  Rec=100.00%  F1=100.00%  CV_F1=100.00%
+   LinearSVC_Calibrated   Acc=100.00%  Prec=100.00%  Rec=100.00%  F1=100.00%  CV_F1=100.00%
+   RandomForest           Acc= 97.92%  Prec=100.00%  Rec= 95.83%  F1= 97.87%  CV_F1=100.00%
+====================================================================
+====================================================================
+ Verdict      : [PHISHING] Phishing (100.00% confidence)
+ Risk Level   : High Risk
+ Probabilities: Phishing=100.00% | Safe=0.00%
+--------------------------------------------------------------------
+ Subject : URGENT: Your Chase Account Has Been Suspended!
+ Sender  : Chase Fraud Prevention <alerts@chase-verify-portal.xyz>
+--------------------------------------------------------------------
+ Extracted URL & Structural Features:
+   URLs=2 | IP_URLs=1 | Suspicious_TLDs=1 | Shorteners=0 | @_in_URL=1
+   HTTP_Only=1 | Max_URL_Len=48 | Sender_Link_Mismatch=1 | HTML_Tags=0
+   Urgency_KW=5 | Financial_KW=4 | Exclamations=2 | Upper_Ratio=0.076 | Digit_Ratio=0.034 | Body_Len=309
+
+ Top Contributing Indicators:
+   [HIGH] IP-literal URL detected: http://192.168.14.88/chase/login
+   [HIGH] @ symbol credential/host spoofing in URL: https://chase.com@chase-verify-portal.xyz/unlock
+   [HIGH] Suspicious TLD in URL(s): https://chase.com@chase-verify-portal.xyz/unlock
+   [HIGH] Sender uses high-risk TLD domain: chase-verify-portal.xyz
+   [WARN] Unencrypted HTTP-only link(s) detected (1)
+   [WARN] Sender domain (chase-verify-portal.xyz) differs from link domain(s): 192.168.14.88
+   [WARN] Urgency / fear-inducing phrases (5): urgent, suspended, verify your, within 24 hours
+   [WARN] Credential / financial lure terms (4): password, login, credit card, pin
+
+ Top Model Feature Weights (Per-Email Contribution):
+   [STRUCT] urgency_keyword_count             + 5.1536 -> Phishing
+   [STRUCT] suspicious_tld_count              + 2.7167 -> Phishing
+   [STRUCT] at_in_url_count                   + 2.4868 -> Phishing
+   [STRUCT] http_only_url_count               + 2.2349 -> Phishing
+   [STRUCT] financial_credential_keyword_count + 1.9399 -> Phishing
+   [STRUCT] ip_url_count                      + 1.9037 -> Phishing
+====================================================================
+====================================================================
+ Verdict      : [SAFE] Safe (99.40% confidence)
+ Risk Level   : Low Risk
+ Probabilities: Phishing=0.60% | Safe=99.40%
+--------------------------------------------------------------------
+ Subject : [acme/security-tools] Pull request #128 merged by @maya-lin
+ Sender  : GitHub <notifications@github.com>
+--------------------------------------------------------------------
+ Extracted URL & Structural Features:
+   URLs=1 | IP_URLs=0 | Suspicious_TLDs=0 | Shorteners=0 | @_in_URL=0
+   HTTP_Only=0 | Max_URL_Len=47 | Sender_Link_Mismatch=0 | HTML_Tags=0
+   Urgency_KW=0 | Financial_KW=0 | Exclamations=0 | Upper_Ratio=0.080 | Digit_Ratio=0.038 | Body_Len=176
+
+ Top Contributing Indicators:
+   [SAFE] HTTPS link(s) match sender domain (github.com)
+   [SAFE] No urgency lures or credential-harvesting keywords detected
+   [SAFE] No IP-literal URLs, suspicious TLDs, shorteners, or @ spoofing
+
+ Top Model Feature Weights (Per-Email Contribution):
+   [STRUCT] http_only_url_count               -1.6309 -> Safe
+   [STRUCT] suspicious_tld_count              -1.0359 -> Safe
+   [STRUCT] urgency_keyword_count             -0.8433 -> Safe
+   [STRUCT] financial_credential_keyword_count -0.8242 -> Safe
+   [STRUCT] sender_link_mismatch              -0.4080 -> Safe
+   [STRUCT] url_shortener_count               -0.3713 -> Safe
+====================================================================

@@ -1,0 +1,102 @@
+test_full_scan_against_demo_target (test_scanner.TestDemoScanAndReports.test_full_scan_against_demo_target) ... ok
+test_detect_outdated_software_from_banners (test_scanner.TestVersionChecks.test_detect_outdated_software_from_banners) ... ok
+test_parse_ports (test_scanner.TestVersionChecks.test_parse_ports) ... ok
+test_version_comparison (test_scanner.TestVersionChecks.test_version_comparison) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 2.020s
+
+OK
+====================================================================
+VULNERABILITY SCAN REPORT | Host: 127.0.0.1 | Grade: F (100/100)
+URL: http://127.0.0.1:42677 | Ports scanned: 3 | Duration: 1.231s
+====================================================================
+Severity Counts -> Critical: 5, High: 2, Medium: 8, Low: 5, Info: 0
+
+Open Ports:
+  - 35305/tcp (unknown) : 220 (vsFTPd 2.3.4)
+  - 36623/tcp (unknown) : SSH-2.0-OpenSSH_7.4p1 Ubuntu-10
+  - 42677/tcp (unknown) : Server: Apache/2.4.49 (Unix)
+
+Top Findings:
+  [CRITICAL] Exposed Git repository metadata (/.git/HEAD)
+             Target: http://127.0.0.1:42677/.git/HEAD
+             Evidence: HTTP 200 returned (21 bytes). Snippet: 'ref: refs/heads/main'
+             Fix: Deny public access to .git directories and rotate any secrets committed in history.
+  [CRITICAL] Exposed environment configuration file (/.env)
+             Target: http://127.0.0.1:42677/.env
+             Evidence: HTTP 200 returned (57 bytes). Snippet: 'DB_USER=root DB_PASS=demo_secret_not_real APP_DEBUG=true'
+             Fix: Remove .env from web root and block dotfile access in web server configuration.
+  [CRITICAL] Outdated Apache HTTP Server (2.4.49) [CVE-2021-41773, CVE-2021-42013, CVE-2024-27316]
+             Target: 127.0.0.1:42677 (unknown banner)
+             Evidence: Detected 'Apache/2.4.49' (recommended >= 2.4.59). Outdated Apache HTTP Server version vulnerable to path traversal / RCE (2.4.49-2.4.50) and HTTP/2 DoS flaws.
+             Fix: Upgrade Apache HTTP Server to 2.4.59+ and set 'ServerTokens Prod' & 'ServerSignature Off'.
+  [CRITICAL] Outdated OpenSSH (7.4) [CVE-2024-6387, CVE-2023-38408, CVE-2018-15473]
+             Target: 127.0.0.1:36623 (unknown banner)
+             Evidence: Detected 'OpenSSH_7.4' (recommended >= 9.8). Outdated OpenSSH server potentially affected by regreSSHion unauthenticated RCE or user enumeration flaws.
+             Fix: Upgrade OpenSSH to 9.8p1+ and restrict SSH access with key-only auth & firewall rules.
+  [CRITICAL] Outdated vsftpd (2.3.4) [CVE-2011-2523, CVE-2021-3618]
+             Target: 127.0.0.1:35305 (unknown banner)
+             Evidence: Detected 'vsFTPd 2.3.4' (recommended >= 3.0.5). Outdated vsftpd FTP daemon (2.3.4 contained a notorious backdoor; older builds also lack modern TLS protections).
+             Fix: Replace plain FTP with SFTP/SSH or upgrade vsftpd to 3.0.5+ with strict TLS enforcement.
+  [HIGH    ] Outdated PHP (7.4.3) [CVE-2024-4577, CVE-2023-3824, EOL-PHP-7]
+             Target: X-Powered-By header (http://127.0.0.1:42677)
+             Evidence: Detected 'PHP/7.4.3' (recommended >= 8.3.0). End-of-life or outdated PHP runtime missing active security patches and exposed via X-Powered-By.
+             Fix: Upgrade PHP to a supported 8.3+ release and set 'expose_php = Off' in php.ini.
+  [HIGH    ] Overly permissive CORS policy
+             Target: http://127.0.0.1:42677
+             Evidence: Access-Control-Allow-Origin: * (Allow-Credentials: true)
+             Fix: Restrict Access-Control-Allow-Origin to an explicit allowlist of trusted origins.
+  [MEDIUM  ] Cookie 'PHPSESSID' missing security attributes
+             Target: http://127.0.0.1:42677
+             Evidence: Set-Cookie 'PHPSESSID=demo_session_token_12345; Path=/' lacks: HttpOnly, SameSite.
+             Fix: Set HttpOnly, Secure (over HTTPS), and SameSite=Lax/Strict on session cookies.
+  [MEDIUM  ] Directory listing enabled on /uploads/
+             Target: http://127.0.0.1:42677/uploads/
+             Evidence: Response contains 'Index of /' directory index.
+             Fix: Disable directory auto-indexing ('Options -Indexes' in Apache or 'autoindex off' in nginx).
+  [MEDIUM  ] Missing Content-Security-Policy (CSP) header
+             Target: http://127.0.0.1:42677
+             Evidence: Header 'Content-Security-Policy' absent in HTTP 200 response.
+             Fix: Define a restrictive CSP (e.g., default-src 'self'; object-src 'none') to mitigate XSS.
+  [MEDIUM  ] Missing X-Frame-Options clickjacking defense
+             Target: http://127.0.0.1:42677
+             Evidence: Header 'X-Frame-Options' absent in HTTP 200 response.
+             Fix: Set 'X-Frame-Options: DENY' or 'SAMEORIGIN' (and CSP frame-ancestors).
+  [MEDIUM  ] Outdated jQuery (2.2.4) [CVE-2020-11022, CVE-2020-11023, CVE-2019-11358]
+             Target: HTML body (http://127.0.0.1:42677)
+             Evidence: Detected 'jquery-2.2.4' (recommended >= 3.5.0). Outdated client-side jQuery library vulnerable to DOM-based Cross-Site Scripting (XSS) and prototype pollution.
+             Fix: Upgrade jQuery to 3.5.0+ (preferably 3.7.x) and enforce a strict Content-Security-Policy.
+  [MEDIUM  ] Potentially dangerous HTTP methods enabled (TRACE, PUT)
+             Target: http://127.0.0.1:42677
+             Evidence: OPTIONS returned Allow: GET, POST, OPTIONS, TRACE, PUT
+             Fix: Disable TRACE and unnecessary WebDAV/state-changing HTTP methods on public endpoints.
+  [MEDIUM  ] Publicly accessible administrative endpoint (/admin)
+             Target: http://127.0.0.1:42677/admin
+             Evidence: HTTP 200 returned (71 bytes). Snippet: '<html><body><h1>Admin Console (Unauthenticated Demo)</h1></body></html>'
+             Fix: Restrict /admin by IP/VPN, enforce strong authentication, and enable MFA.
+  [MEDIUM  ] Unencrypted HTTP transport
+             Target: http://127.0.0.1:42677
+             Evidence: Target uses plaintext HTTP instead of HTTPS.
+             Fix: Enforce HTTPS with TLS 1.2+/1.3 and enable HTTP Strict-Transport-Security (HSTS).
+  [LOW     ] Framework/runtime disclosed via X-Powered-By
+             Target: http://127.0.0.1:42677
+             Evidence: X-Powered-By: PHP/7.4.3
+             Fix: Remove the X-Powered-By header from application responses.
+  [LOW     ] Missing Permissions-Policy header
+             Target: http://127.0.0.1:42677
+             Evidence: Header 'Permissions-Policy' absent in HTTP 200 response.
+             Fix: Set 'Permissions-Policy' to disable unused browser features (camera, microphone, geolocation).
+  [LOW     ] Missing Referrer-Policy header
+             Target: http://127.0.0.1:42677
+             Evidence: Header 'Referrer-Policy' absent in HTTP 200 response.
+             Fix: Set 'Referrer-Policy: strict-origin-when-cross-origin' or 'no-referrer'.
+  [LOW     ] Missing X-Content-Type-Options MIME-sniffing protection
+             Target: http://127.0.0.1:42677
+             Evidence: Header 'X-Content-Type-Options' absent in HTTP 200 response.
+             Fix: Set 'X-Content-Type-Options: nosniff' on all responses.
+  [LOW     ] Server version banner disclosed in HTTP header
+             Target: http://127.0.0.1:42677
+             Evidence: Server: Apache/2.4.49 (Unix)
+             Fix: Strip detailed product versions from the Server response header.
+====================================================================

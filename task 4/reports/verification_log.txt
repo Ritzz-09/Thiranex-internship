@@ -1,0 +1,49 @@
+test_no_plaintext_password_or_raw_token_in_sqlite_file (test_auth.TestDatabaseAndLockout.test_no_plaintext_password_or_raw_token_in_sqlite_file) ... ok
+test_parameterized_queries_neutralize_sqli (test_auth.TestDatabaseAndLockout.test_parameterized_queries_neutralize_sqli) ... ok
+test_argon2id_and_bcrypt_hash_and_verify (test_auth.TestSecurityPrimitives.test_argon2id_and_bcrypt_hash_and_verify) ... ok
+test_token_and_qr_svg_generation (test_auth.TestSecurityPrimitives.test_token_and_qr_svg_generation) ... ok
+test_rejects_malformed_and_sqli_inputs (test_auth.TestValidation.test_rejects_malformed_and_sqli_inputs) ... ok
+test_valid_inputs (test_auth.TestValidation.test_valid_inputs) ... ok
+test_brute_force_lockout_and_expiry (test_auth.TestWebAuthEndToEnd.test_brute_force_lockout_and_expiry) ... ok
+test_register_and_login_argon2id_and_bcrypt_and_logout_csrf (test_auth.TestWebAuthEndToEnd.test_register_and_login_argon2id_and_bcrypt_and_logout_csrf) ... ok
+test_security_headers_present (test_auth.TestWebAuthEndToEnd.test_security_headers_present) ... ok
+test_sqli_payloads_blocked_and_logged (test_auth.TestWebAuthEndToEnd.test_sqli_payloads_blocked_and_logged) ... ok
+test_totp_2fa_full_enrollment_login_and_disable (test_auth.TestWebAuthEndToEnd.test_totp_2fa_full_enrollment_login_and_disable) ... ok
+
+----------------------------------------------------------------------
+Ran 11 tests in 7.158s
+
+OK
+[auth-web] 127.0.0.1 - "POST /api/register HTTP/1.1" 201 -
+[auth-web] 127.0.0.1 - "POST /api/login HTTP/1.1" 401 -
+[auth-web] 127.0.0.1 - "POST /api/login HTTP/1.1" 401 -
+[auth-web] 127.0.0.1 - "POST /api/login HTTP/1.1" 401 -
+[auth-web] 127.0.0.1 - "POST /api/login HTTP/1.1" 401 -
+[auth-web] 127.0.0.1 - "POST /api/login HTTP/1.1" 429 -
+[auth-web] 127.0.0.1 - "POST /api/login HTTP/1.1" 429 -
+[auth-web] 127.0.0.1 - "POST /api/login HTTP/1.1" 200 -
+[auth-web] 127.0.0.1 - "POST /api/register HTTP/1.1" 201 -
+[auth-web] 127.0.0.1 - "POST /api/register HTTP/1.1" 201 -
+[auth-web] 127.0.0.1 - "POST /api/login HTTP/1.1" 200 -
+[auth-web] 127.0.0.1 - "GET /api/me HTTP/1.1" 200 -
+[auth-web] 127.0.0.1 - "GET /api/security-inspect HTTP/1.1" 200 -
+[auth-web] 127.0.0.1 - "POST /api/logout HTTP/1.1" 403 -
+[auth-web] 127.0.0.1 - "POST /api/logout HTTP/1.1" 403 -
+[auth-web] 127.0.0.1 - "POST /api/logout HTTP/1.1" 200 -
+[auth-web] 127.0.0.1 - "GET /api/me HTTP/1.1" 401 -
+[auth-web] 127.0.0.1 - "GET / HTTP/1.1" 200 -
+[auth-web] 127.0.0.1 - "POST /api/register HTTP/1.1" 201 -
+[auth-web] 127.0.0.1 - "POST /api/login HTTP/1.1" 400 -
+[auth-web] 127.0.0.1 - "POST /api/login HTTP/1.1" 400 -
+[auth-web] 127.0.0.1 - "POST /api/login HTTP/1.1" 400 -
+[auth-web] 127.0.0.1 - "POST /api/register HTTP/1.1" 201 -
+[auth-web] 127.0.0.1 - "POST /api/login HTTP/1.1" 200 -
+[auth-web] 127.0.0.1 - "POST /api/2fa/setup HTTP/1.1" 403 -
+[auth-web] 127.0.0.1 - "POST /api/2fa/setup HTTP/1.1" 200 -
+[auth-web] 127.0.0.1 - "POST /api/2fa/enable HTTP/1.1" 401 -
+[auth-web] 127.0.0.1 - "POST /api/2fa/enable HTTP/1.1" 200 -
+[auth-web] 127.0.0.1 - "POST /api/logout HTTP/1.1" 200 -
+[auth-web] 127.0.0.1 - "POST /api/login HTTP/1.1" 200 -
+[auth-web] 127.0.0.1 - "POST /api/login/2fa HTTP/1.1" 200 -
+[auth-web] 127.0.0.1 - "POST /api/login/2fa HTTP/1.1" 401 -
+[auth-web] 127.0.0.1 - "POST /api/2fa/disable HTTP/1.1" 200 -

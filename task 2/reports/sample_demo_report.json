@@ -1,0 +1,289 @@
+{
+  "target_host": "127.0.0.1",
+  "target_url": "http://127.0.0.1:40057",
+  "started_at": "2026-12-05T12:23:21.866840+00:00",
+  "duration_seconds": 1.246,
+  "open_ports": [
+    {
+      "port": 33429,
+      "service": "unknown",
+      "state": "open",
+      "banner": "220 (vsFTPd 2.3.4)"
+    },
+    {
+      "port": 35291,
+      "service": "unknown",
+      "state": "open",
+      "banner": "SSH-2.0-OpenSSH_7.4p1 Ubuntu-10"
+    },
+    {
+      "port": 40057,
+      "service": "unknown",
+      "state": "open",
+      "banner": "Server: Apache/2.4.49 (Unix)"
+    }
+  ],
+  "findings": [
+    {
+      "finding_id": "WEB-EXPOSED-GIT_HEAD",
+      "category": "Exposed Sensitive Resource",
+      "title": "Exposed Git repository metadata (/.git/HEAD)",
+      "severity": "Critical",
+      "target": "http://127.0.0.1:40057/.git/HEAD",
+      "evidence": "HTTP 200 returned (21 bytes). Snippet: 'ref: refs/heads/main'",
+      "remediation": "Deny public access to .git directories and rotate any secrets committed in history.",
+      "cves": []
+    },
+    {
+      "finding_id": "WEB-EXPOSED-ENV",
+      "category": "Exposed Sensitive Resource",
+      "title": "Exposed environment configuration file (/.env)",
+      "severity": "Critical",
+      "target": "http://127.0.0.1:40057/.env",
+      "evidence": "HTTP 200 returned (57 bytes). Snippet: 'DB_USER=root DB_PASS=demo_secret_not_real APP_DEBUG=true'",
+      "remediation": "Remove .env from web root and block dotfile access in web server configuration.",
+      "cves": []
+    },
+    {
+      "finding_id": "SW-APACHE_HTTP_SERVER",
+      "category": "Outdated Software",
+      "title": "Outdated Apache HTTP Server (2.4.49)",
+      "severity": "Critical",
+      "target": "127.0.0.1:40057 (unknown banner)",
+      "evidence": "Detected 'Apache/2.4.49' (recommended >= 2.4.59). Outdated Apache HTTP Server version vulnerable to path traversal / RCE (2.4.49-2.4.50) and HTTP/2 DoS flaws.",
+      "remediation": "Upgrade Apache HTTP Server to 2.4.59+ and set 'ServerTokens Prod' & 'ServerSignature Off'.",
+      "cves": [
+        "CVE-2021-41773",
+        "CVE-2021-42013",
+        "CVE-2024-27316"
+      ]
+    },
+    {
+      "finding_id": "SW-OPENSSH",
+      "category": "Outdated Software",
+      "title": "Outdated OpenSSH (7.4)",
+      "severity": "Critical",
+      "target": "127.0.0.1:35291 (unknown banner)",
+      "evidence": "Detected 'OpenSSH_7.4' (recommended >= 9.8). Outdated OpenSSH server potentially affected by regreSSHion unauthenticated RCE or user enumeration flaws.",
+      "remediation": "Upgrade OpenSSH to 9.8p1+ and restrict SSH access with key-only auth & firewall rules.",
+      "cves": [
+        "CVE-2024-6387",
+        "CVE-2023-38408",
+        "CVE-2018-15473"
+      ]
+    },
+    {
+      "finding_id": "SW-VSFTPD",
+      "category": "Outdated Software",
+      "title": "Outdated vsftpd (2.3.4)",
+      "severity": "Critical",
+      "target": "127.0.0.1:33429 (unknown banner)",
+      "evidence": "Detected 'vsFTPd 2.3.4' (recommended >= 3.0.5). Outdated vsftpd FTP daemon (2.3.4 contained a notorious backdoor; older builds also lack modern TLS protections).",
+      "remediation": "Replace plain FTP with SFTP/SSH or upgrade vsftpd to 3.0.5+ with strict TLS enforcement.",
+      "cves": [
+        "CVE-2011-2523",
+        "CVE-2021-3618"
+      ]
+    },
+    {
+      "finding_id": "SW-PHP",
+      "category": "Outdated Software",
+      "title": "Outdated PHP (7.4.3)",
+      "severity": "High",
+      "target": "X-Powered-By header (http://127.0.0.1:40057)",
+      "evidence": "Detected 'PHP/7.4.3' (recommended >= 8.3.0). End-of-life or outdated PHP runtime missing active security patches and exposed via X-Powered-By.",
+      "remediation": "Upgrade PHP to a supported 8.3+ release and set 'expose_php = Off' in php.ini.",
+      "cves": [
+        "CVE-2024-4577",
+        "CVE-2023-3824",
+        "EOL-PHP-7"
+      ]
+    },
+    {
+      "finding_id": "WEB-PERMISSIVE-CORS",
+      "category": "Weak Configuration",
+      "title": "Overly permissive CORS policy",
+      "severity": "High",
+      "target": "http://127.0.0.1:40057",
+      "evidence": "Access-Control-Allow-Origin: * (Allow-Credentials: true)",
+      "remediation": "Restrict Access-Control-Allow-Origin to an explicit allowlist of trusted origins.",
+      "cves": []
+    },
+    {
+      "finding_id": "WEB-INSECURE-COOKIE-PHPSESSID",
+      "category": "Weak Configuration",
+      "title": "Cookie 'PHPSESSID' missing security attributes",
+      "severity": "Medium",
+      "target": "http://127.0.0.1:40057",
+      "evidence": "Set-Cookie 'PHPSESSID=demo_session_token_12345; Path=/' lacks: HttpOnly, SameSite.",
+      "remediation": "Set HttpOnly, Secure (over HTTPS), and SameSite=Lax/Strict on session cookies.",
+      "cves": []
+    },
+    {
+      "finding_id": "WEB-DIR-LISTING-/uploads/",
+      "category": "Weak Configuration",
+      "title": "Directory listing enabled on /uploads/",
+      "severity": "Medium",
+      "target": "http://127.0.0.1:40057/uploads/",
+      "evidence": "Response contains 'Index of /' directory index.",
+      "remediation": "Disable directory auto-indexing ('Options -Indexes' in Apache or 'autoindex off' in nginx).",
+      "cves": []
+    },
+    {
+      "finding_id": "WEB-MISSING-CONTENT-SECURITY-POLICY",
+      "category": "Weak Configuration",
+      "title": "Missing Content-Security-Policy (CSP) header",
+      "severity": "Medium",
+      "target": "http://127.0.0.1:40057",
+      "evidence": "Header 'Content-Security-Policy' absent in HTTP 200 response.",
+      "remediation": "Define a restrictive CSP (e.g., default-src 'self'; object-src 'none') to mitigate XSS.",
+      "cves": []
+    },
+    {
+      "finding_id": "WEB-MISSING-X-FRAME-OPTIONS",
+      "category": "Weak Configuration",
+      "title": "Missing X-Frame-Options clickjacking defense",
+      "severity": "Medium",
+      "target": "http://127.0.0.1:40057",
+      "evidence": "Header 'X-Frame-Options' absent in HTTP 200 response.",
+      "remediation": "Set 'X-Frame-Options: DENY' or 'SAMEORIGIN' (and CSP frame-ancestors).",
+      "cves": []
+    },
+    {
+      "finding_id": "SW-JQUERY",
+      "category": "Outdated Software",
+      "title": "Outdated jQuery (2.2.4)",
+      "severity": "Medium",
+      "target": "HTML body (http://127.0.0.1:40057)",
+      "evidence": "Detected 'jquery-2.2.4' (recommended >= 3.5.0). Outdated client-side jQuery library vulnerable to DOM-based Cross-Site Scripting (XSS) and prototype pollution.",
+      "remediation": "Upgrade jQuery to 3.5.0+ (preferably 3.7.x) and enforce a strict Content-Security-Policy.",
+      "cves": [
+        "CVE-2020-11022",
+        "CVE-2020-11023",
+        "CVE-2019-11358"
+      ]
+    },
+    {
+      "finding_id": "WEB-RISKY-METHODS",
+      "category": "Weak Configuration",
+      "title": "Potentially dangerous HTTP methods enabled (TRACE, PUT)",
+      "severity": "Medium",
+      "target": "http://127.0.0.1:40057",
+      "evidence": "OPTIONS returned Allow: GET, POST, OPTIONS, TRACE, PUT",
+      "remediation": "Disable TRACE and unnecessary WebDAV/state-changing HTTP methods on public endpoints.",
+      "cves": []
+    },
+    {
+      "finding_id": "WEB-EXPOSED-ADMIN",
+      "category": "Exposed Sensitive Resource",
+      "title": "Publicly accessible administrative endpoint (/admin)",
+      "severity": "Medium",
+      "target": "http://127.0.0.1:40057/admin",
+      "evidence": "HTTP 200 returned (71 bytes). Snippet: '<html><body><h1>Admin Console (Unauthenticated Demo)</h1></body></html>'",
+      "remediation": "Restrict /admin by IP/VPN, enforce strong authentication, and enable MFA.",
+      "cves": []
+    },
+    {
+      "finding_id": "WEB-NO-HTTPS",
+      "category": "Weak Configuration",
+      "title": "Unencrypted HTTP transport",
+      "severity": "Medium",
+      "target": "http://127.0.0.1:40057",
+      "evidence": "Target uses plaintext HTTP instead of HTTPS.",
+      "remediation": "Enforce HTTPS with TLS 1.2+/1.3 and enable HTTP Strict-Transport-Security (HSTS).",
+      "cves": []
+    },
+    {
+      "finding_id": "WEB-XPOWEREDBY-DISCLOSURE",
+      "category": "Information Disclosure",
+      "title": "Framework/runtime disclosed via X-Powered-By",
+      "severity": "Low",
+      "target": "http://127.0.0.1:40057",
+      "evidence": "X-Powered-By: PHP/7.4.3",
+      "remediation": "Remove the X-Powered-By header from application responses.",
+      "cves": []
+    },
+    {
+      "finding_id": "WEB-MISSING-PERMISSIONS-POLICY",
+      "category": "Weak Configuration",
+      "title": "Missing Permissions-Policy header",
+      "severity": "Low",
+      "target": "http://127.0.0.1:40057",
+      "evidence": "Header 'Permissions-Policy' absent in HTTP 200 response.",
+      "remediation": "Set 'Permissions-Policy' to disable unused browser features (camera, microphone, geolocation).",
+      "cves": []
+    },
+    {
+      "finding_id": "WEB-MISSING-REFERRER-POLICY",
+      "category": "Weak Configuration",
+      "title": "Missing Referrer-Policy header",
+      "severity": "Low",
+      "target": "http://127.0.0.1:40057",
+      "evidence": "Header 'Referrer-Policy' absent in HTTP 200 response.",
+      "remediation": "Set 'Referrer-Policy: strict-origin-when-cross-origin' or 'no-referrer'.",
+      "cves": []
+    },
+    {
+      "finding_id": "WEB-MISSING-X-CONTENT-TYPE-OPTIONS",
+      "category": "Weak Configuration",
+      "title": "Missing X-Content-Type-Options MIME-sniffing protection",
+      "severity": "Low",
+      "target": "http://127.0.0.1:40057",
+      "evidence": "Header 'X-Content-Type-Options' absent in HTTP 200 response.",
+      "remediation": "Set 'X-Content-Type-Options: nosniff' on all responses.",
+      "cves": []
+    },
+    {
+      "finding_id": "WEB-SERVER-DISCLOSURE",
+      "category": "Information Disclosure",
+      "title": "Server version banner disclosed in HTTP header",
+      "severity": "Low",
+      "target": "http://127.0.0.1:40057",
+      "evidence": "Server: Apache/2.4.49 (Unix)",
+      "remediation": "Strip detailed product versions from the Server response header.",
+      "cves": []
+    }
+  ],
+  "detected_software": [
+    {
+      "product": "vsftpd",
+      "version": "2.3.4",
+      "source": "127.0.0.1:33429 (unknown banner)",
+      "status": "Outdated"
+    },
+    {
+      "product": "OpenSSH",
+      "version": "7.4",
+      "source": "127.0.0.1:35291 (unknown banner)",
+      "status": "Outdated"
+    },
+    {
+      "product": "Apache HTTP Server",
+      "version": "2.4.49",
+      "source": "127.0.0.1:40057 (unknown banner)",
+      "status": "Outdated"
+    },
+    {
+      "product": "PHP",
+      "version": "7.4.3",
+      "source": "X-Powered-By header (http://127.0.0.1:40057)",
+      "status": "Outdated"
+    },
+    {
+      "product": "jQuery",
+      "version": "2.2.4",
+      "source": "HTML body (http://127.0.0.1:40057)",
+      "status": "Outdated"
+    }
+  ],
+  "scanned_port_count": 3,
+  "risk_score": 100,
+  "risk_grade": "F",
+  "severity_counts": {
+    "Critical": 5,
+    "High": 2,
+    "Medium": 8,
+    "Low": 5,
+    "Info": 0
+  }
+}

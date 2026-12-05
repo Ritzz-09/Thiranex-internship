@@ -1,0 +1,237 @@
+{
+  "generated_at": "2026-12-05T12:29:24.331519+00:00",
+  "dataset": {
+    "path": "/home/ritzz/Documents/thiranex/task 3/data/emails_dataset.csv",
+    "total_emails": 240,
+    "phishing_count": 120,
+    "safe_count": 120,
+    "train_size": 192,
+    "test_size": 48
+  },
+  "best_model": "LogisticRegression",
+  "metrics": {
+    "model_name": "LogisticRegression",
+    "cv_f1_mean": 1.0,
+    "cv_f1_std": 0.0,
+    "accuracy": 1.0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1_score": 1.0,
+    "roc_auc": 1.0,
+    "confusion_matrix": [
+      [
+        24,
+        0
+      ],
+      [
+        0,
+        24
+      ]
+    ]
+  },
+  "classification_report": {
+    "Safe": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 24.0
+    },
+    "Phishing": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 24.0
+    },
+    "accuracy": 1.0,
+    "macro avg": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 48.0
+    },
+    "weighted avg": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 48.0
+    }
+  },
+  "classification_report_text": "              precision    recall  f1-score   support\n\n        Safe     1.0000    1.0000    1.0000        24\n    Phishing     1.0000    1.0000    1.0000        24\n\n    accuracy                         1.0000        48\n   macro avg     1.0000    1.0000    1.0000        48\nweighted avg     1.0000    1.0000    1.0000        48\n",
+  "model_comparison": [
+    {
+      "model_name": "LogisticRegression",
+      "cv_f1_mean": 1.0,
+      "cv_f1_std": 0.0,
+      "accuracy": 1.0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1_score": 1.0,
+      "roc_auc": 1.0,
+      "confusion_matrix": [
+        [
+          24,
+          0
+        ],
+        [
+          0,
+          24
+        ]
+      ]
+    },
+    {
+      "model_name": "LinearSVC_Calibrated",
+      "cv_f1_mean": 1.0,
+      "cv_f1_std": 0.0,
+      "accuracy": 1.0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1_score": 1.0,
+      "roc_auc": 1.0,
+      "confusion_matrix": [
+        [
+          24,
+          0
+        ],
+        [
+          0,
+          24
+        ]
+      ]
+    },
+    {
+      "model_name": "RandomForest",
+      "cv_f1_mean": 1.0,
+      "cv_f1_std": 0.0,
+      "accuracy": 0.9792,
+      "precision": 1.0,
+      "recall": 0.9583,
+      "f1_score": 0.9787,
+      "roc_auc": 1.0,
+      "confusion_matrix": [
+        [
+          24,
+          0
+        ],
+        [
+          1,
+          23
+        ]
+      ]
+    }
+  ],
+  "top_features": [
+    {
+      "feature": "[STRUCT] http_only_url_count",
+      "weight": 1.9495,
+      "abs_weight": 1.9495,
+      "direction": "Phishing"
+    },
+    {
+      "feature": "[STRUCT] suspicious_tld_count",
+      "weight": 1.6776,
+      "abs_weight": 1.6776,
+      "direction": "Phishing"
+    },
+    {
+      "feature": "[STRUCT] urgency_keyword_count",
+      "weight": 1.1934,
+      "abs_weight": 1.1934,
+      "direction": "Phishing"
+    },
+    {
+      "feature": "[STRUCT] financial_credential_keyword_count",
+      "weight": 0.9923,
+      "abs_weight": 0.9923,
+      "direction": "Phishing"
+    },
+    {
+      "feature": "[STRUCT] url_shortener_count",
+      "weight": 0.9381,
+      "abs_weight": 0.9381,
+      "direction": "Phishing"
+    },
+    {
+      "feature": "[STRUCT] at_in_url_count",
+      "weight": 0.6974,
+      "abs_weight": 0.6974,
+      "direction": "Phishing"
+    },
+    {
+      "feature": "[STRUCT] ip_url_count",
+      "weight": 0.6488,
+      "abs_weight": 0.6488,
+      "direction": "Phishing"
+    },
+    {
+      "feature": "[STRUCT] sender_link_mismatch",
+      "weight": 0.6126,
+      "abs_weight": 0.6126,
+      "direction": "Phishing"
+    },
+    {
+      "feature": "[STRUCT] body_length",
+      "weight": -0.1541,
+      "abs_weight": 0.1541,
+      "direction": "Safe"
+    },
+    {
+      "feature": "[TEXT] https",
+      "weight": -0.0761,
+      "abs_weight": 0.0761,
+      "direction": "Safe"
+    },
+    {
+      "feature": "[TEXT] at https",
+      "weight": -0.074,
+      "abs_weight": 0.074,
+      "direction": "Safe"
+    },
+    {
+      "feature": "[STRUCT] digit_ratio",
+      "weight": -0.0516,
+      "abs_weight": 0.0516,
+      "direction": "Safe"
+    },
+    {
+      "feature": "[TEXT] for",
+      "weight": -0.0503,
+      "abs_weight": 0.0503,
+      "direction": "Safe"
+    },
+    {
+      "feature": "[TEXT] the",
+      "weight": -0.0486,
+      "abs_weight": 0.0486,
+      "direction": "Safe"
+    },
+    {
+      "feature": "[TEXT] view",
+      "weight": -0.0334,
+      "abs_weight": 0.0334,
+      "direction": "Safe"
+    },
+    {
+      "feature": "[TEXT] acme",
+      "weight": -0.0331,
+      "abs_weight": 0.0331,
+      "direction": "Safe"
+    }
+  ],
+  "feature_names": [
+    "url_count",
+    "ip_url_count",
+    "suspicious_tld_count",
+    "url_shortener_count",
+    "at_in_url_count",
+    "max_url_length",
+    "http_only_url_count",
+    "sender_link_mismatch",
+    "urgency_keyword_count",
+    "financial_credential_keyword_count",
+    "exclamation_count",
+    "uppercase_ratio",
+    "digit_ratio",
+    "html_tag_count",
+    "body_length"
+  ]
+}

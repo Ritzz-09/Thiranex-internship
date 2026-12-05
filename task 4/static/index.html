@@ -1,0 +1,1017 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Secure Login &amp; 2FA System</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --surface-2: #0b1220;
+      --border: #334155;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --danger: #ef4444;
+      --warn: #f59e0b;
+      --ok: #22c55e;
+      --radius: 12px;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: radial-gradient(circle at top right, #1e293b 0%, var(--bg) 55%);
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100vh;
+    }
+    .container {
+      max-width: 1140px;
+      margin: 0 auto;
+      padding: 28px 20px 56px;
+    }
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+    h1 {
+      margin: 0;
+      font-size: 1.75rem;
+      letter-spacing: -0.02em;
+    }
+    .subtitle {
+      color: var(--muted);
+      font-size: 0.94rem;
+      margin-top: 4px;
+    }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.14);
+      color: var(--accent);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      font-size: 0.82rem;
+      font-weight: 600;
+    }
+    .badge.ok {
+      background: rgba(34, 197, 94, 0.14);
+      color: #86efac;
+      border-color: rgba(34, 197, 94, 0.35);
+    }
+    .badge.warn {
+      background: rgba(245, 158, 11, 0.14);
+      color: #fcd34d;
+      border-color: rgba(245, 158, 11, 0.35);
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1.05fr;
+      gap: 20px;
+      align-items: start;
+    }
+    @media (max-width: 920px) {
+      .grid { grid-template-columns: 1fr; }
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.25);
+    }
+    .card h2 {
+      margin: 0 0 14px;
+      font-size: 1.1rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+    .tab-btn {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 0.86rem;
+      cursor: pointer;
+    }
+    .tab-btn.active {
+      background: rgba(56, 189, 248, 0.16);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+    .field-group { margin-bottom: 12px; }
+    label {
+      display: block;
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-bottom: 5px;
+      font-weight: 600;
+    }
+    input[type="text"],
+    input[type="email"],
+    input[type="password"],
+    select {
+      width: 100%;
+      padding: 10px 13px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 0.94rem;
+      outline: none;
+    }
+    input:focus, select:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.15);
+    }
+    button {
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: #273549;
+      color: var(--text);
+      padding: 10px 14px;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 0.88rem;
+      transition: background 0.15s ease, transform 0.05s ease;
+    }
+    button:hover { background: #334155; }
+    button:active { transform: translateY(1px); }
+    button.primary {
+      background: #0284c7;
+      border-color: #0ea5e9;
+      color: #fff;
+    }
+    button.primary:hover { background: #0369a1; }
+    button.danger {
+      background: rgba(239, 68, 68, 0.15);
+      border-color: rgba(239, 68, 68, 0.4);
+      color: #fca5a5;
+    }
+    button.small { padding: 6px 10px; font-size: 0.78rem; }
+    .btn-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    .alert {
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 0.86rem;
+      margin-top: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      display: none;
+    }
+    .alert.show { display: block; }
+    .alert.ok {
+      border-color: rgba(34, 197, 94, 0.45);
+      background: rgba(34, 197, 94, 0.12);
+      color: #bbf7d0;
+    }
+    .alert.err {
+      border-color: rgba(239, 68, 68, 0.45);
+      background: rgba(239, 68, 68, 0.12);
+      color: #fecaca;
+    }
+    .alert.warn {
+      border-color: rgba(245, 158, 11, 0.45);
+      background: rgba(245, 158, 11, 0.12);
+      color: #fde68a;
+    }
+    .policy-list {
+      list-style: none;
+      padding: 0;
+      margin: 8px 0 12px;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 6px;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+    .policy-item {
+      padding: 5px 8px;
+      border-radius: 6px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+    }
+    .policy-item.pass {
+      color: #86efac;
+      border-color: rgba(34, 197, 94, 0.4);
+    }
+    .panel { display: none; }
+    .panel.active { display: block; }
+    .kv-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    @media (max-width: 560px) {
+      .kv-grid { grid-template-columns: 1fr; }
+    }
+    .kv {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px;
+    }
+    .kv-label {
+      font-size: 0.74rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .kv-val {
+      font-size: 0.88rem;
+      font-weight: 600;
+      word-break: break-all;
+      margin-top: 2px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+    .qr-box {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      align-items: center;
+      padding: 14px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      margin: 12px 0;
+    }
+    .qr-frame {
+      background: #ffffff;
+      padding: 8px;
+      border-radius: 8px;
+      display: inline-flex;
+      line-height: 0;
+    }
+    .mono-code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.8rem;
+      background: #070c16;
+      border: 1px solid var(--border);
+      padding: 6px 8px;
+      border-radius: 6px;
+      word-break: break-all;
+      color: var(--accent);
+    }
+    .section-divider {
+      border: 0;
+      border-top: 1px solid var(--border);
+      margin: 16px 0;
+    }
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--surface-2);
+      margin-bottom: 14px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.79rem;
+    }
+    th, td {
+      text-align: left;
+      padding: 8px 10px;
+      border-bottom: 1px solid #1e293b;
+      vertical-align: top;
+    }
+    th {
+      color: var(--muted);
+      font-weight: 600;
+      background: rgba(15, 23, 42, 0.65);
+    }
+    tr:last-child td { border-bottom: none; }
+    .pill {
+      display: inline-block;
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 600;
+    }
+    .pill.info { background: rgba(56, 189, 248, 0.16); color: #7dd3fc; }
+    .pill.warning { background: rgba(245, 158, 11, 0.18); color: #fcd34d; }
+    .pill.ok { background: rgba(34, 197, 94, 0.18); color: #86efac; }
+    .muted { color: var(--muted); font-size: 0.82rem; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>Secure Login &amp; 2FA System</h1>
+        <div class="subtitle">Argon2id / bcrypt hashing, parameterized SQLite, CSRF protection, lockout &amp; RFC 6238 TOTP</div>
+      </div>
+      <div id="auth-status-badge" class="badge">Session: Unauthenticated</div>
+    </header>
+
+    <div class="grid">
+      <!-- Left Column: Auth & Dashboard -->
+      <section class="card">
+        <div class="tabs">
+          <button type="button" class="tab-btn active" data-tab="login">Login</button>
+          <button type="button" class="tab-btn" data-tab="register">Register</button>
+          <button type="button" class="tab-btn" data-tab="dashboard" id="dashboard-tab-btn">Dashboard</button>
+        </div>
+
+        <!-- Login Panel -->
+        <div id="panel-login" class="panel active">
+          <h2>
+            <span>Sign In</span>
+            <span class="muted">Lockout after 5 failed attempts</span>
+          </h2>
+          <form id="login-form">
+            <div class="field-group">
+              <label for="login-username">Username</label>
+              <input id="login-username" type="text" autocomplete="username" placeholder="e.g. alice_sec" required />
+            </div>
+            <div class="field-group">
+              <label for="login-password">Password</label>
+              <input id="login-password" type="password" autocomplete="current-password" placeholder="Enter your password" required />
+            </div>
+            <button type="submit" class="primary">Sign In</button>
+          </form>
+
+          <!-- Step 2: 2FA Challenge -->
+          <form id="login-2fa-form" style="display:none; margin-top:14px;">
+            <div class="alert warn show" style="margin-bottom:12px;">
+              Password verified for <strong id="pending-2fa-user"></strong>. Enter your 6-digit authenticator code to complete sign-in.
+            </div>
+            <div class="field-group">
+              <label for="login-2fa-code">6-Digit TOTP Code</label>
+              <input id="login-2fa-code" type="text" inputmode="numeric" maxlength="6" placeholder="123456" required />
+            </div>
+            <div class="btn-row">
+              <button type="submit" class="primary">Verify 2FA &amp; Sign In</button>
+              <button type="button" id="cancel-2fa-btn">Back</button>
+            </div>
+          </form>
+
+          <div id="login-alert" class="alert"></div>
+        </div>
+
+        <!-- Register Panel -->
+        <div id="panel-register" class="panel">
+          <h2>
+            <span>Create Account</span>
+            <span class="muted">Strict allowlist validation</span>
+          </h2>
+          <form id="register-form">
+            <div class="field-group">
+              <label for="reg-username">Username (3-32 chars: letters, digits, _, ., -)</label>
+              <input id="reg-username" type="text" autocomplete="username" placeholder="e.g. alice_sec" required />
+            </div>
+            <div class="field-group">
+              <label for="reg-email">Email Address</label>
+              <input id="reg-email" type="email" autocomplete="email" placeholder="alice@example.com" required />
+            </div>
+            <div class="field-group">
+              <label for="reg-algo">Password Hashing Algorithm</label>
+              <select id="reg-algo">
+                <option value="argon2id" selected>Argon2id (Recommended, memory-hard)</option>
+                <option value="bcrypt">bcrypt (cost=12)</option>
+              </select>
+            </div>
+            <div class="field-group">
+              <label for="reg-password">Password</label>
+              <input id="reg-password" type="password" autocomplete="new-password" placeholder="Strong password (min 8 chars)" required />
+            </div>
+            <ul class="policy-list" id="pw-policy-list">
+              <li class="policy-item" data-rule="len">8+ characters</li>
+              <li class="policy-item" data-rule="upper">Uppercase letter</li>
+              <li class="policy-item" data-rule="lower">Lowercase letter</li>
+              <li class="policy-item" data-rule="digit">Digit (0-9)</li>
+              <li class="policy-item" data-rule="symbol">Symbol (!@#$...)</li>
+            </ul>
+            <button type="submit" class="primary">Register Account</button>
+          </form>
+          <div id="register-alert" class="alert"></div>
+        </div>
+
+        <!-- Authenticated Dashboard Panel -->
+        <div id="panel-dashboard" class="panel">
+          <div id="dash-logged-out">
+            <p class="muted">Sign in to inspect your authenticated session, CSRF protection, and configure RFC 6238 TOTP 2FA.</p>
+          </div>
+          <div id="dash-logged-in" style="display:none;">
+            <h2>
+              <span>Authenticated Session</span>
+              <button type="button" id="logout-btn" class="danger small">Logout (CSRF Protected)</button>
+            </h2>
+            <div class="kv-grid">
+              <div class="kv">
+                <div class="kv-label">Username</div>
+                <div class="kv-val" id="dash-username">-</div>
+              </div>
+              <div class="kv">
+                <div class="kv-label">Email</div>
+                <div class="kv-val" id="dash-email">-</div>
+              </div>
+              <div class="kv">
+                <div class="kv-label">Hash Algorithm</div>
+                <div class="kv-val" id="dash-algo">-</div>
+              </div>
+              <div class="kv">
+                <div class="kv-label">Stored Hash Prefix</div>
+                <div class="kv-val" id="dash-hash-prefix">-</div>
+              </div>
+              <div class="kv">
+                <div class="kv-label">DB Token Digest (SHA-256)</div>
+                <div class="kv-val" id="dash-token-hash">-</div>
+              </div>
+              <div class="kv">
+                <div class="kv-label">Session Expires</div>
+                <div class="kv-val" id="dash-expires">-</div>
+              </div>
+            </div>
+
+            <hr class="section-divider" />
+
+            <h2>
+              <span>Two-Factor Authentication (TOTP)</span>
+              <span id="totp-status-pill" class="pill warning">Disabled</span>
+            </h2>
+            <div class="btn-row" style="margin-bottom:10px;">
+              <button type="button" id="setup-2fa-btn" class="primary small">Generate TOTP Secret &amp; QR</button>
+              <button type="button" id="disable-2fa-btn" class="danger small" style="display:none;">Disable 2FA</button>
+            </div>
+
+            <div id="totp-setup-area" style="display:none;">
+              <div class="qr-box">
+                <div class="qr-frame" id="totp-qr-container"></div>
+                <div style="flex:1; min-width:210px;">
+                  <div class="kv-label">Base32 Secret</div>
+                  <div class="mono-code" id="totp-secret-text" style="margin:4px 0 8px;"></div>
+                  <div class="kv-label">Provisioning URI</div>
+                  <div class="mono-code" id="totp-uri-text" style="margin:4px 0 8px;"></div>
+                  <div class="btn-row">
+                    <button type="button" id="gen-test-totp-btn" class="small">Test TOTP Generator (Offline)</button>
+                    <span id="test-totp-output" class="mono-code" style="display:none;"></span>
+                  </div>
+                </div>
+              </div>
+              <form id="enable-2fa-form" class="btn-row">
+                <input id="enable-2fa-code" type="text" inputmode="numeric" maxlength="6" placeholder="Enter 6-digit code to enable" style="max-width:230px;" required />
+                <button type="submit" class="primary small">Verify &amp; Enable 2FA</button>
+              </form>
+            </div>
+
+            <form id="disable-2fa-form" style="display:none; margin-top:10px;" class="btn-row">
+              <input id="disable-2fa-code" type="text" inputmode="numeric" maxlength="6" placeholder="Current 6-digit TOTP code" style="max-width:230px;" required />
+              <button type="submit" class="danger small">Confirm Disable 2FA</button>
+            </form>
+
+            <div id="dash-alert" class="alert"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Right Column: Security & SQLi Audit Inspector -->
+      <section class="card">
+        <h2>
+          <span>Security &amp; SQLi Audit Inspector</span>
+          <button type="button" id="refresh-inspect-btn" class="small">Refresh</button>
+        </h2>
+
+        <div class="kv-grid">
+          <div class="kv">
+            <div class="kv-label">Registered Users</div>
+            <div class="kv-val" id="stat-users">0</div>
+          </div>
+          <div class="kv">
+            <div class="kv-label">Active Sessions (SHA-256)</div>
+            <div class="kv-val" id="stat-sessions">0</div>
+          </div>
+        </div>
+
+        <div style="margin-bottom:14px;">
+          <div class="kv-label" style="margin-bottom:6px;">SQL Injection Defense Probe</div>
+          <div class="btn-row">
+            <button type="button" class="small sqli-test-btn" data-payload="' OR '1'='1">Test: ' OR '1'='1</button>
+            <button type="button" class="small sqli-test-btn" data-payload="admin'; DROP TABLE users;--">Test: DROP TABLE</button>
+          </div>
+          <div id="sqli-alert" class="alert"></div>
+        </div>
+
+        <div class="kv-label" style="margin-bottom:6px;">Stored Users (Masked Hashes Only — Zero Plaintext)</div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Username</th>
+                <th>Algo</th>
+                <th>Stored Digest Prefix</th>
+                <th>2FA</th>
+                <th>Lockout</th>
+              </tr>
+            </thead>
+            <tbody id="users-table-body">
+              <tr><td colspan="5" class="muted">No users registered yet.</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="kv-label" style="margin-bottom:6px;">Recent Security Audit Events</div>
+        <div class="table-wrap" style="max-height:280px; overflow-y:auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>Event</th>
+                <th>User</th>
+                <th>Details</th>
+                <th>Time</th>
+              </tr>
+            </thead>
+            <tbody id="events-table-body">
+              <tr><td colspan="4" class="muted">No audit events recorded yet.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      let csrfToken = null;
+      let pendingToken = null;
+      let currentSetupSecret = null;
+
+      const tabs = document.querySelectorAll(".tab-btn");
+      const panels = document.querySelectorAll(".panel");
+      const badgeEl = document.getElementById("auth-status-badge");
+
+      function switchTab(name) {
+        tabs.forEach((btn) => btn.classList.toggle("active", btn.dataset.tab === name));
+        panels.forEach((p) => p.classList.toggle("active", p.id === "panel-" + name));
+      }
+
+      tabs.forEach((btn) => {
+        btn.addEventListener("click", () => switchTab(btn.dataset.tab));
+      });
+
+      function showAlert(el, msg, kind) {
+        el.textContent = msg;
+        el.className = "alert show " + (kind || "ok");
+      }
+
+      function clearAlert(el) {
+        el.textContent = "";
+        el.className = "alert";
+      }
+
+      async function apiFetch(url, options) {
+        const opts = Object.assign({ credentials: "same-origin", headers: {} }, options || {});
+        if (opts.body && !opts.headers["Content-Type"]) {
+          opts.headers["Content-Type"] = "application/json";
+        }
+        if (csrfToken && opts.method && opts.method.toUpperCase() !== "GET") {
+          opts.headers["X-CSRF-Token"] = csrfToken;
+        }
+        const res = await fetch(url, opts);
+        let data = {};
+        try {
+          data = await res.json();
+        } catch (_) {
+          data = {};
+        }
+        return { ok: res.ok, status: res.status, data };
+      }
+
+      // Live password policy checker
+      const regPwInput = document.getElementById("reg-password");
+      regPwInput.addEventListener("input", () => {
+        const val = regPwInput.value || "";
+        const checks = {
+          len: val.length >= 8,
+          upper: /[A-Z]/.test(val),
+          lower: /[a-z]/.test(val),
+          digit: /[0-9]/.test(val),
+          symbol: /[^A-Za-z0-9\s]/.test(val),
+        };
+        document.querySelectorAll("#pw-policy-list .policy-item").forEach((li) => {
+          li.classList.toggle("pass", Boolean(checks[li.dataset.rule]));
+        });
+      });
+
+      // Register form
+      document.getElementById("register-form").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const alertEl = document.getElementById("register-alert");
+        clearAlert(alertEl);
+        const payload = {
+          username: document.getElementById("reg-username").value,
+          email: document.getElementById("reg-email").value,
+          password: document.getElementById("reg-password").value,
+          hash_algo: document.getElementById("reg-algo").value,
+        };
+        const res = await apiFetch("/api/register", {
+          method: "POST",
+          body: JSON.stringify(payload),
+        });
+        if (!res.ok) {
+          showAlert(alertEl, res.data.error || "Registration failed.", res.data.sqli_blocked ? "warn" : "err");
+          await refreshInspector();
+          return;
+        }
+        showAlert(
+          alertEl,
+          "Registered " + res.data.user.username + " (" + res.data.user.hash_algo + ": " + res.data.user.hash_prefix + "). You can now sign in.",
+          "ok"
+        );
+        document.getElementById("login-username").value = res.data.user.username;
+        document.getElementById("register-form").reset();
+        document.querySelectorAll("#pw-policy-list .policy-item").forEach((li) => li.classList.remove("pass"));
+        await refreshInspector();
+      });
+
+      // Login form
+      document.getElementById("login-form").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const alertEl = document.getElementById("login-alert");
+        clearAlert(alertEl);
+        const payload = {
+          username: document.getElementById("login-username").value,
+          password: document.getElementById("login-password").value,
+        };
+        const res = await apiFetch("/api/login", {
+          method: "POST",
+          body: JSON.stringify(payload),
+        });
+        if (!res.ok) {
+          const kind = res.status === 429 || res.data.sqli_blocked ? "warn" : "err";
+          showAlert(alertEl, res.data.error || "Login failed.", kind);
+          await refreshInspector();
+          return;
+        }
+        if (res.data.status === "2fa_required") {
+          pendingToken = res.data.pending_token;
+          document.getElementById("pending-2fa-user").textContent = res.data.username;
+          document.getElementById("login-form").style.display = "none";
+          document.getElementById("login-2fa-form").style.display = "block";
+          document.getElementById("login-2fa-code").focus();
+          await refreshInspector();
+          return;
+        }
+        csrfToken = res.data.csrf_token;
+        document.getElementById("login-password").value = "";
+        showAlert(alertEl, "Authenticated successfully!", "ok");
+        await refreshSession();
+        await refreshInspector();
+        switchTab("dashboard");
+      });
+
+      // Login 2FA verification
+      document.getElementById("login-2fa-form").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const alertEl = document.getElementById("login-alert");
+        clearAlert(alertEl);
+        const res = await apiFetch("/api/login/2fa", {
+          method: "POST",
+          body: JSON.stringify({
+            pending_token: pendingToken,
+            code: document.getElementById("login-2fa-code").value,
+          }),
+        });
+        if (!res.ok) {
+          showAlert(alertEl, res.data.error || "2FA verification failed.", res.status === 429 ? "warn" : "err");
+          await refreshInspector();
+          return;
+        }
+        pendingToken = null;
+        csrfToken = res.data.csrf_token;
+        document.getElementById("login-2fa-form").reset();
+        document.getElementById("login-2fa-form").style.display = "none";
+        document.getElementById("login-form").style.display = "block";
+        document.getElementById("login-password").value = "";
+        await refreshSession();
+        await refreshInspector();
+        switchTab("dashboard");
+      });
+
+      document.getElementById("cancel-2fa-btn").addEventListener("click", () => {
+        pendingToken = null;
+        document.getElementById("login-2fa-form").style.display = "none";
+        document.getElementById("login-form").style.display = "block";
+      });
+
+      // Logout
+      document.getElementById("logout-btn").addEventListener("click", async () => {
+        const dashAlert = document.getElementById("dash-alert");
+        const res = await apiFetch("/api/logout", {
+          method: "POST",
+          body: JSON.stringify({}),
+        });
+        if (res.ok) {
+          csrfToken = null;
+          currentSetupSecret = null;
+          document.getElementById("totp-setup-area").style.display = "none";
+          document.getElementById("disable-2fa-form").style.display = "none";
+          await refreshSession();
+          await refreshInspector();
+          switchTab("login");
+        } else {
+          showAlert(dashAlert, res.data.error || "Logout failed.", "err");
+        }
+      });
+
+      // 2FA setup
+      document.getElementById("setup-2fa-btn").addEventListener("click", async () => {
+        const dashAlert = document.getElementById("dash-alert");
+        clearAlert(dashAlert);
+        const res = await apiFetch("/api/2fa/setup", {
+          method: "POST",
+          body: JSON.stringify({}),
+        });
+        if (!res.ok) {
+          showAlert(dashAlert, res.data.error || "Could not start 2FA setup.", "err");
+          return;
+        }
+        currentSetupSecret = res.data.secret;
+        document.getElementById("totp-secret-text").textContent = res.data.secret;
+        document.getElementById("totp-uri-text").textContent = res.data.otpauth_uri;
+
+        // Safely parse inline SVG without innerHTML script execution
+        const qrContainer = document.getElementById("totp-qr-container");
+        qrContainer.textContent = "";
+        const doc = new DOMParser().parseFromString(res.data.qr_svg, "image/svg+xml");
+        const svgEl = doc.documentElement;
+        if (svgEl && svgEl.tagName.toLowerCase() === "svg") {
+          qrContainer.appendChild(document.importNode(svgEl, true));
+        }
+
+        document.getElementById("test-totp-output").style.display = "none";
+        document.getElementById("totp-setup-area").style.display = "block";
+        await refreshSession();
+        await refreshInspector();
+      });
+
+      // Offline WebCrypto RFC 6238 TOTP generator for demo testing
+      function base32ToBytes(base32) {
+        const alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567";
+        const cleaned = base32.toUpperCase().replace(/=+$/, "");
+        let bits = 0;
+        let value = 0;
+        const out = [];
+        for (const ch of cleaned) {
+          const idx = alphabet.indexOf(ch);
+          if (idx === -1) continue;
+          value = (value << 5) | idx;
+          bits += 5;
+          if (bits >= 8) {
+            out.push((value >>> (bits - 8)) & 0xff);
+            bits -= 8;
+          }
+        }
+        return new Uint8Array(out);
+      }
+
+      async function computeTotpCode(secretBase32) {
+        const keyBytes = base32ToBytes(secretBase32);
+        const counter = Math.floor(Date.now() / 1000 / 30);
+        const msg = new Uint8Array(8);
+        let tmp = counter;
+        for (let i = 7; i >= 0; i--) {
+          msg[i] = tmp & 0xff;
+          tmp = Math.floor(tmp / 256);
+        }
+        const key = await crypto.subtle.importKey(
+          "raw",
+          keyBytes,
+          { name: "HMAC", hash: "SHA-1" },
+          false,
+          ["sign"]
+        );
+        const sig = new Uint8Array(await crypto.subtle.sign("HMAC", key, msg));
+        const offset = sig[sig.length - 1] & 0x0f;
+        const bin =
+          ((sig[offset] & 0x7f) << 24) |
+          ((sig[offset + 1] & 0xff) << 16) |
+          ((sig[offset + 2] & 0xff) << 8) |
+          (sig[offset + 3] & 0xff);
+        return String(bin % 1000000).padStart(6, "0");
+      }
+
+      document.getElementById("gen-test-totp-btn").addEventListener("click", async () => {
+        if (!currentSetupSecret) return;
+        const code = await computeTotpCode(currentSetupSecret);
+        const outEl = document.getElementById("test-totp-output");
+        outEl.textContent = "Current Code: " + code;
+        outEl.style.display = "inline-block";
+        document.getElementById("enable-2fa-code").value = code;
+      });
+
+      // Enable 2FA
+      document.getElementById("enable-2fa-form").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const dashAlert = document.getElementById("dash-alert");
+        clearAlert(dashAlert);
+        const res = await apiFetch("/api/2fa/enable", {
+          method: "POST",
+          body: JSON.stringify({ code: document.getElementById("enable-2fa-code").value }),
+        });
+        if (!res.ok) {
+          showAlert(dashAlert, res.data.error || "Could not enable 2FA.", "err");
+          await refreshInspector();
+          return;
+        }
+        currentSetupSecret = null;
+        document.getElementById("enable-2fa-form").reset();
+        document.getElementById("totp-setup-area").style.display = "none";
+        showAlert(dashAlert, "Two-Factor Authentication enabled!", "ok");
+        await refreshSession();
+        await refreshInspector();
+      });
+
+      // Disable 2FA
+      document.getElementById("disable-2fa-btn").addEventListener("click", () => {
+        const form = document.getElementById("disable-2fa-form");
+        form.style.display = form.style.display === "none" ? "flex" : "none";
+      });
+
+      document.getElementById("disable-2fa-form").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const dashAlert = document.getElementById("dash-alert");
+        clearAlert(dashAlert);
+        const res = await apiFetch("/api/2fa/disable", {
+          method: "POST",
+          body: JSON.stringify({ code: document.getElementById("disable-2fa-code").value }),
+        });
+        if (!res.ok) {
+          showAlert(dashAlert, res.data.error || "Could not disable 2FA.", "err");
+          await refreshInspector();
+          return;
+        }
+        document.getElementById("disable-2fa-form").reset();
+        document.getElementById("disable-2fa-form").style.display = "none";
+        showAlert(dashAlert, "Two-Factor Authentication disabled.", "warn");
+        await refreshSession();
+        await refreshInspector();
+      });
+
+      // SQLi defense probe buttons
+      document.querySelectorAll(".sqli-test-btn").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          const payload = btn.dataset.payload;
+          const alertEl = document.getElementById("sqli-alert");
+          const res = await apiFetch("/api/login", {
+            method: "POST",
+            body: JSON.stringify({ username: payload, password: "anything" }),
+          });
+          showAlert(
+            alertEl,
+            "Payload [" + payload + "] -> HTTP " + res.status + " (" + (res.data.error || "Blocked") + "). Database untouched.",
+            "ok"
+          );
+          await refreshInspector();
+        });
+      });
+
+      document.getElementById("refresh-inspect-btn").addEventListener("click", refreshInspector);
+
+      async function refreshSession() {
+        const res = await apiFetch("/api/me", { method: "GET" });
+        const loggedInEl = document.getElementById("dash-logged-in");
+        const loggedOutEl = document.getElementById("dash-logged-out");
+
+        if (!res.ok) {
+          csrfToken = null;
+          badgeEl.textContent = "Session: Unauthenticated";
+          badgeEl.className = "badge";
+          loggedInEl.style.display = "none";
+          loggedOutEl.style.display = "block";
+          return;
+        }
+
+        csrfToken = res.data.csrf_token;
+        const u = res.data.user;
+        const s = res.data.session;
+        badgeEl.textContent = "Signed in as " + u.username + (u.totp_enabled ? " (2FA On)" : "");
+        badgeEl.className = "badge ok";
+
+        document.getElementById("dash-username").textContent = u.username;
+        document.getElementById("dash-email").textContent = u.email;
+        document.getElementById("dash-algo").textContent = u.hash_algo;
+        document.getElementById("dash-hash-prefix").textContent = u.hash_prefix;
+        document.getElementById("dash-token-hash").textContent = s.token_hash_prefix;
+        document.getElementById("dash-expires").textContent = s.expires_at;
+
+        const pill = document.getElementById("totp-status-pill");
+        const disableBtn = document.getElementById("disable-2fa-btn");
+        if (u.totp_enabled) {
+          pill.textContent = "Enabled";
+          pill.className = "pill ok";
+          disableBtn.style.display = "inline-block";
+        } else {
+          pill.textContent = "Disabled";
+          pill.className = "pill warning";
+          disableBtn.style.display = "none";
+        }
+
+        loggedOutEl.style.display = "none";
+        loggedInEl.style.display = "block";
+      }
+
+      async function refreshInspector() {
+        const res = await apiFetch("/api/security-inspect", { method: "GET" });
+        if (!res.ok) return;
+        const d = res.data;
+        document.getElementById("stat-users").textContent = String(d.total_users || 0);
+        document.getElementById("stat-sessions").textContent = String(d.active_sessions || 0);
+
+        const usersBody = document.getElementById("users-table-body");
+        usersBody.textContent = "";
+        if (!d.stored_users || d.stored_users.length === 0) {
+          const tr = document.createElement("tr");
+          const td = document.createElement("td");
+          td.colSpan = 5;
+          td.className = "muted";
+          td.textContent = "No users registered yet.";
+          tr.appendChild(td);
+          usersBody.appendChild(tr);
+        } else {
+          d.stored_users.forEach((u) => {
+            const tr = document.createElement("tr");
+            const cols = [
+              u.username,
+              u.hash_algo,
+              u.hash_prefix,
+              u.totp_enabled ? "On" : "Off",
+              u.locked_until ? "Locked (" + u.failed_attempts + ")" : String(u.failed_attempts) + " fails",
+            ];
+            cols.forEach((txt) => {
+              const td = document.createElement("td");
+              td.textContent = txt;
+              tr.appendChild(td);
+            });
+            usersBody.appendChild(tr);
+          });
+        }
+
+        const eventsBody = document.getElementById("events-table-body");
+        eventsBody.textContent = "";
+        if (!d.recent_events || d.recent_events.length === 0) {
+          const tr = document.createElement("tr");
+          const td = document.createElement("td");
+          td.colSpan = 4;
+          td.className = "muted";
+          td.textContent = "No audit events recorded yet.";
+          tr.appendChild(td);
+          eventsBody.appendChild(tr);
+        } else {
+          d.recent_events.forEach((ev) => {
+            const tr = document.createElement("tr");
+
+            const tdType = document.createElement("td");
+            const pill = document.createElement("span");
+            pill.className = "pill " + (ev.severity === "warning" ? "warning" : "info");
+            pill.textContent = ev.event_type;
+            tdType.appendChild(pill);
+            tr.appendChild(tdType);
+
+            const tdUser = document.createElement("td");
+            tdUser.textContent = ev.username || "-";
+            tr.appendChild(tdUser);
+
+            const tdDetails = document.createElement("td");
+            tdDetails.textContent = ev.details || "-";
+            tr.appendChild(tdDetails);
+
+            const tdTime = document.createElement("td");
+            tdTime.textContent = (ev.created_at || "").replace("T", " ").slice(0, 19);
+            tr.appendChild(tdTime);
+
+            eventsBody.appendChild(tr);
+          });
+        }
+      }
+
+      // Initialize on load
+      refreshSession().then(refreshInspector);
+    })();
+  </script>
+</body>
+</html>

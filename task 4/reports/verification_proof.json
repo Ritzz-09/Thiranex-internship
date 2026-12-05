@@ -1,0 +1,31 @@
+{
+  "argon2id_user": {
+    "username": "alice_sec",
+    "hash_algo": "argon2id",
+    "masked_hash": "$argon2id$v=19$m=65536,t=3,p=2$<redacted>",
+    "password_verified": true,
+    "totp_enabled": true,
+    "totp_verified": true
+  },
+  "bcrypt_user": {
+    "username": "bob_bcrypt",
+    "hash_algo": "bcrypt",
+    "masked_hash": "$2b$12$<redacted>",
+    "password_verified": true
+  },
+  "session_security": {
+    "raw_token_in_sqlite": false,
+    "stored_token_hash_prefix": "6a129c3555a13e8f...",
+    "csrf_token_issued": true
+  },
+  "plaintext_password_in_sqlite": false,
+  "sqli_test": {
+    "payload": "' OR '1'='1",
+    "pattern_detected": [
+      "'",
+      "OR '1'='1"
+    ],
+    "blocked_by_validation": true,
+    "error": "Username must be 3-32 characters using only letters, digits, '_', '.', or '-'."
+  }
+}
